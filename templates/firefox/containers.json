@@ -1,79 +1,79 @@
 {
-  "version": 5,
-  "lastUserContextId": 9,
   "identities": [
     {
-      "userContextId": 1,
-      "public": false,
-      "icon": "",
+      "accessKey": "",
       "color": "",
+      "icon": "",
       "name": "userContextIdInternal.thumbnail",
-      "accessKey": ""
-    },
-    {
-      "userContextId": 4294967295,
       "public": false,
-      "icon": "",
+      "userContextId": 1
+    },
+    {
+      "accessKey": "",
       "color": "",
+      "icon": "",
       "name": "userContextIdInternal.webextStorageLocal",
-      "accessKey": ""
+      "public": false,
+      "userContextId": 4294967295
     },
     {
-      "userContextId": 2,
-      "public": true,
+      "color": "blue",
       "icon": "fingerprint",
-      "color": "blue",
+      "l10nId": "user-context-personal",
       "name": "Personal",
-      "l10nId": "user-context-personal"
+      "public": true,
+      "userContextId": 2
     },
     {
-      "userContextId": 3,
-      "public": true,
-      "icon": "dollar",
       "color": "red",
-      "name": "Banking"
+      "icon": "dollar",
+      "name": "Banking",
+      "public": true,
+      "userContextId": 3
     },
     {
-      "userContextId": 4,
-      "public": true,
-      "icon": "circle",
       "color": "orange",
-      "name": "Media"
-    },
-    {
-      "userContextId": 5,
-      "public": true,
       "icon": "circle",
+      "name": "Media",
+      "public": true,
+      "userContextId": 4
+    },
+    {
       "color": "purple",
-      "name": "YT-TW"
+      "icon": "circle",
+      "name": "YT-TW",
+      "public": true,
+      "userContextId": 5
     },
     {
-      "userContextId": 6,
-      "public": true,
-      "icon": "chill",
       "color": "turquoise",
-      "name": "Dev"
+      "icon": "chill",
+      "name": "Dev",
+      "public": true,
+      "userContextId": 6
     },
     {
-      "userContextId": 7,
-      "public": true,
-      "icon": "briefcase",
       "color": "toolbar",
-      "name": "Work-A"
-    },
-    {
-      "userContextId": 8,
-      "public": true,
       "icon": "briefcase",
-      "color": "pink",
-      "name": "Work-B"
+      "name": "Work-A",
+      "public": true,
+      "userContextId": 7
     },
     {
-      "userContextId": 9,
+      "color": "pink",
+      "icon": "briefcase",
+      "name": "Work-B",
       "public": true,
-      "icon": "fence",
+      "userContextId": 8
+    },
+    {
       "color": "blue",
-      "name": "Trash"
+      "icon": "fence",
+      "name": "Trash",
+      "public": true,
+      "userContextId": 9
     }
-  ]
+  ],
+  "lastUserContextId": 9,
+  "version": 5
 }

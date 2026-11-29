@@ -244,8 +244,7 @@ install_client_gdm_gui_setup:
   extensions:
     install: "{{ install_client_config.gnome_gui_setup_extensions | default('no') | bool }}"
     command: dbus-run-session -- gnome-extensions enable
-    apt:
-      []
+    apt: []
       # - name: TEMPLATE
       #   install: "{{ install_client_config.TEMPLATE | default('no') | bool }}"
     git:
@@ -275,8 +274,7 @@ install_client_gdm_gui_setup:
   keybindings:
     install: "{{ install_client_config.gnome_gui_setup_keybinding | default('no') | bool }}"
     command: dbus-run-session -- gsettings set
-    configs:
-      []
+    configs: []
       # # --- ADD Flameshot ---
       # - source: org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/flameshot/
       #   key: name
@@ -923,8 +921,7 @@ install_client_distribution_key:
     version: main
   # https://www.tuxedocomputers.com/en/Add-TUXEDO-software-package-sources.tuxedo
   - install: "{{ install_client_config.distribution_key_tuxedo | default('no') | bool }}"
-    apt:
-      []
+    apt: []
       # - tuxedo-keyboard
       # - tuxedo-drivers
       # - tuxedo-control-center

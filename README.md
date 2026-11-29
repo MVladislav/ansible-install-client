@@ -1,6 +1,6 @@
 # Install Client
 
-[![Ansible Lint](https://github.com/MVladislav/ansible-install-client/actions/workflows/ansible-lint.yml/badge.svg)](https://github.com/MVladislav/ansible-install-client/actions/workflows/ansible-lint.yml)
+[![Quality checks](https://github.com/MVladislav/ansible-install-client/actions/workflows/quality.yml/badge.svg)](https://github.com/MVladislav/ansible-install-client/actions/workflows/quality.yml)
 [![Ansible Molecule Test](https://github.com/MVladislav/ansible-install-client/actions/workflows/ci.yml/badge.svg)](https://github.com/MVladislav/ansible-install-client/actions/workflows/ci.yml)
 
 - [Install Client](#install-client)
@@ -13,13 +13,15 @@
 
 ---
 
-You can checkout [MVladislav - ansible-env-setup - playbooks](https://github.com/MVladislav/ansible-env-setup/tree/main/playbooks) for how i use it in general.
+See the [ansible-env-setup playbooks](https://github.com/MVladislav/ansible-env-setup/tree/main/playbooks) for examples of using this role.
 
-Tested with:
+Molecule CI scenarios:
 
-- Ubuntu 23.04
+- Ubuntu 22.04
 - Ubuntu 24.04
-- Ubuntu 25.04
+- Ubuntu 26.04
+
+CI runs each listed scenario. Run these scenarios locally before applying role changes to real hosts.
 
 ## Role Variables
 
@@ -365,7 +367,7 @@ install_client_config:
 
 ## Dependencies
 
-Developed and testes with Ansible 2.14.4
+Requires Ansible Core 2.14 or newer. Development dependencies are pinned in `requirements.txt`.
 
 ## Example Playbook
 
@@ -381,7 +383,7 @@ Developed and testes with Ansible 2.14.4
 
 ## License
 
-MIT
+MIT. See [LICENCE](LICENCE).
 
 ## Resources
 
