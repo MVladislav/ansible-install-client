@@ -33,11 +33,11 @@
       apt_gnome: true
       apt_snap: true
       apt_flatpak: true
-      apt_vpn_resolvconf: true
-      apt_vpn_wireguard: true
-      apt_vpn_openvpn: true
-      apt_vpn_openconnect: true
-      apt_vpn_l2tp: true
+      apt_vpn_resolvconf: false
+      apt_vpn_wireguard: false
+      apt_vpn_openvpn: false
+      apt_vpn_openconnect: false
+      apt_vpn_l2tp: false
       # DPKG ----------------------------------
       dpkg_veracrypt_cli: true
       dpkg_brim: true
