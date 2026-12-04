@@ -1,11 +1,6 @@
 ---
 # tasks file for install_client
 
-# # ------------------------------------------------------------------------------
-# # SETUP USERS
-# - name: "CLIENT | users | setup users"
-#   ansible.builtin.include_tasks: setup_users.yml
-
 # ------------------------------------------------------------------------------
 # INSTALL SPECIFIC SERVICES - BY APT
 - name: "CLIENT | apt | install apt services"
@@ -51,6 +46,18 @@
   ansible.builtin.include_tasks: install_flatpak.yml
 
 # ------------------------------------------------------------------------------
+# FONTS (PER USER)
+- name: "CLIENT | font | install fonts (per user)"
+  ansible.builtin.include_tasks: install_fonts.yml
+  loop: "{{ clients | flatten(levels=1) }}"
+  loop_control:
+    loop_var: outer_item
+  when:
+    - install_client_config.inst_fonts is defined
+    - install_client_config.inst_fonts | bool
+    - (outer_item.setup is not defined or outer_item.setup | bool)
+
+# ------------------------------------------------------------------------------
 # EXTEND VSCODE WITH ADDITIONALES
 - name: "CLIENT | user - vscode | install code extras (per user)"
   ansible.builtin.include_tasks: install_per_user_code_extra.yml
@@ -64,6 +71,12 @@
 
 # ------------------------------------------------------------------------------
 # GNOME SETUP (FAVORITES)
+- name: "CLIENT | gnome | install system-wide dependencies"
+  ansible.builtin.include_tasks: install_gnome_dependencies.yml
+  when:
+    - install_client_config.gnome_gui_setup is defined
+    - install_client_config.gnome_gui_setup | bool
+
 - name: "CLIENT | user - gnome | setup gnome (per user)"
   ansible.builtin.include_tasks: setup_gnome.yml
   loop: "{{ clients | flatten(levels=1) }}"

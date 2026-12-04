@@ -7,8 +7,6 @@
   ansible.builtin.apt:
     pkg: "{{ item.name }}"
     state: present
-    force_apt_get: true # apt-get instead of aptitude
-    update_cache: true
   loop: "{{ install_client_apt | flatten(levels=1) }}"
   loop_control:
     label: "{{ item.name }}"

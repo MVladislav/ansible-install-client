@@ -25,15 +25,10 @@
       gnome_gui_setup_extensions_git_dash_to_panel: true
       gnome_gui_setup_overlay: true
       # APT -----------------------------------
-      apt_base: true
-      apt_auth_priv: true
       apt_ubuntu: true
-      apt_archive: true
       apt_codec: true
       apt_gnome: true
-      apt_snap: true
       apt_flatpak: true
-      apt_vpn_resolvconf: false
       apt_vpn_wireguard: false
       apt_vpn_openvpn: false
       apt_vpn_openconnect: false
@@ -48,4 +43,5 @@
       app_image_logseq: true
       app_image_ultimaker: true
       # OTHER --------------------------------
+      inst_fonts: true
       # firefox_setup: true

@@ -8,7 +8,6 @@
   ansible.builtin.apt:
     pkg: flatpak
     state: present
-    force_apt_get: true # apt-get instead of aptitude
   when:
     - install_client_config is defined
     - install_client_config.apt_flatpak is defined
@@ -22,7 +21,7 @@
 - name: "CLIENT | flatpak | check if service installed"
   become: true
   # become_user: "{{ outer_item.name }}"
-  ansible.builtin.command: which flatpak
+  ansible.builtin.command: flatpak --version
   register: is_flatpak_exist
   changed_when: false
   failed_when: false

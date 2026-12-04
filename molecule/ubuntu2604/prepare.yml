@@ -1,0 +1,17 @@
+---
+- name: Prepare
+  hosts: all
+  gather_facts: false
+  tasks:
+    # ansible-install-server provides the base system; install the minimum of it
+    # here so the client role is tested with the same contract as env-setup.
+    - name: "Install base packages provided by ansible-install-server"
+      become: true
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - git
+          - snapd
+        state: present
+        update_cache: true

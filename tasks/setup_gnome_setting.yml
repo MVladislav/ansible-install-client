@@ -1,0 +1,77 @@
+---
+# Apply a single GSettings value for the current client. Unsupported schemas or
+# keys are reported and skipped; a real failure to set a supported key is fatal.
+
+- name: "CLIENT | gnome | read {{ gnome_setting_schema }} {{ gnome_setting.key }}"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['gsettings', 'get', gnome_setting_schema, gnome_setting.key]
+        if install_client_gnome_session_bus.stat.exists | default(false)
+        else ['dbus-run-session', '--', 'gsettings', 'get',
+              gnome_setting_schema, gnome_setting.key]
+      }}
+  environment: >-
+    {{
+      {
+        'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ install_client_gnome_uid.stdout ~ '/bus',
+        'XDG_RUNTIME_DIR': '/run/user/' ~ install_client_gnome_uid.stdout
+      }
+      if install_client_gnome_session_bus.stat.exists | default(false)
+      else {}
+    }}
+  register: gnome_setting_current
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: "CLIENT | gnome | report unsupported setting {{ gnome_setting_schema }} {{ gnome_setting.key }}"
+  ansible.builtin.debug:
+    msg: >-
+      Skipping unsupported GNOME setting
+      {{ gnome_setting_schema }} {{ gnome_setting.key }}
+      for {{ outer_item.name }}: {{ gnome_setting_current.stderr | default('gsettings get failed') }}
+  when: gnome_setting_current.rc != 0
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: >-
+    CLIENT | gnome | ensure {{ gnome_setting_schema }} {{ gnome_setting.key }}
+    (current={{ gnome_setting_current.stdout | trim }},
+    desired={{ gnome_setting.value | string }})
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['gsettings', 'set', gnome_setting_schema, gnome_setting.key,
+         gnome_setting.value | string]
+        if install_client_gnome_session_bus.stat.exists | default(false)
+        else ['dbus-run-session', '--', 'gsettings', 'set',
+              gnome_setting_schema, gnome_setting.key, gnome_setting.value | string]
+      }}
+  environment: >-
+    {{
+      {
+        'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ install_client_gnome_uid.stdout ~ '/bus',
+        'XDG_RUNTIME_DIR': '/run/user/' ~ install_client_gnome_uid.stdout
+      }
+      if install_client_gnome_session_bus.stat.exists | default(false)
+      else {}
+    }}
+  when:
+    - gnome_setting_current.rc == 0
+    - (gnome_setting_current.stdout | trim | trim("'")) != (gnome_setting.value | string | trim("'"))
+  changed_when: true
+  tags:
+    - install_client
+    - ubuntu
+    - gnome

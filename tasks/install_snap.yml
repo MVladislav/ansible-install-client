@@ -2,10 +2,23 @@
 # tasks file for install_client
 
 # ------------------------------------------------------------------------------
-# CHECK IF SERVICE INSTALLED
-- name: "CLIENT | snap | check if service installed"
+- name: "CLIENT | snap | install snapd when snap apps are requested"
   become: true
-  ansible.builtin.command: which snap
+  ansible.builtin.apt:
+    name: snapd
+    state: present
+  when:
+    - install_client_snap is defined
+    - install_client_snap | selectattr('install', 'defined') | selectattr('install', 'eq', true) | list | length > 0
+  tags:
+    - install_client
+    - snap
+
+# ------------------------------------------------------------------------------
+# CHECK IF SNAP IS AVAILABLE
+- name: "CLIENT | snap | check if snap is available"
+  become: true
+  ansible.builtin.command: snap --version
   register: is_snap_exist
   changed_when: false
   failed_when: false
@@ -16,17 +29,14 @@
     - snap
 
 # ------------------------------------------------------------------------------
-- name: "CLIENT | snap | start udev and snapd"
+- name: "CLIENT | snap | start snapd"
   become: true
   ansible.builtin.systemd:
-    name: "{{ item }}"
+    name: snapd.service
     daemon_reload: true
     enabled: true
     masked: false
     state: started
-  loop:
-    # - systemd-udevd.service
-    - snapd.service
   when:
     - install_client_snap is defined
     - is_snap_exist.rc is defined
@@ -37,17 +47,12 @@
     - snap
 
 # ------------------------------------------------------------------------------
-- name: "CLIENT | snap | generate list of packages to install (classic)"
-  ansible.builtin.set_fact:
-    install_client_snap_packages_to_install_classic: >-
-      {{
-        install_client_snap
-        | selectattr('install', 'eq', true)
-        | selectattr('classic', 'defined')
-        | selectattr('classic', 'eq', true)
-        | map(attribute='name')
-        | list
-      }}
+- name: "CLIENT | snap | show selected snaps (classic/channel)"
+  ansible.builtin.debug:
+    msg: "{{ item.name }} - classic={{ item.classic | default(false) | bool }}, channel={{ item.channel | default('stable') }}"
+  loop: "{{ install_client_snap | selectattr('install', 'defined') | selectattr('install', 'eq', true) | list }}"
+  loop_control:
+    label: "{{ item.name }}"
   when:
     - install_client_snap is defined
     - is_snap_exist.rc is defined
@@ -56,67 +61,22 @@
     - install_client
     - snap
 
-- name: "CLIENT | snap | generate list of packages to install (non-classic)"
-  ansible.builtin.set_fact:
-    install_client_snap_packages_to_install: >-
-      {{
-        (install_client_snap | selectattr('install', 'eq', true) | selectattr('classic', 'defined') | selectattr('classic', 'eq', false))
-        + (install_client_snap | selectattr('install', 'eq', true) | rejectattr('classic', 'defined'))
-        | map(attribute='name')
-        | list
-      }}
+# ------------------------------------------------------------------------------
+- name: "CLIENT | snap | install snap services"
+  become: true
+  community.general.snap:
+    name: "{{ item.name }}"
+    classic: "{{ item.classic | default(false) | bool }}"
+    channel: "{{ item.channel | default('stable') }}"
+  loop: "{{ install_client_snap | flatten(levels=1) }}"
+  loop_control:
+    label: "{{ item.name }}"
   when:
     - install_client_snap is defined
     - is_snap_exist.rc is defined
     - is_snap_exist.rc == 0
-  tags:
-    - install_client
-    - snap
-
-- name: "CLIENT | snap | classic applications to install"
-  ansible.builtin.debug:
-    msg: "{{ install_client_snap_packages_to_install_classic }}"
-  when:
-    - install_client_snap_packages_to_install_classic is defined
-    - is_snap_exist.rc is defined
-    - is_snap_exist.rc == 0
-  tags:
-    - install_client
-    - snap
-
-- name: "CLIENT | snap | non-classic applications to install"
-  ansible.builtin.debug:
-    msg: "{{ install_client_snap_packages_to_install }}"
-  when:
-    - install_client_snap_packages_to_install is defined
-    - is_snap_exist.rc is defined
-    - is_snap_exist.rc == 0
-  tags:
-    - install_client
-    - snap
-
-- name: "CLIENT | snap | install classic snap applications"
-  become: true
-  community.general.snap:
-    name: "{{ install_client_snap_packages_to_install_classic }}"
-    classic: true
-  when:
-    - install_client_snap_packages_to_install_classic is defined
-    - is_snap_exist.rc is defined
-    - is_snap_exist.rc == 0
-  tags:
-    - install_client
-    - snap
-
-- name: "CLIENT | snap | install non-classic snap applications"
-  become: true
-  community.general.snap:
-    name: "{{ install_client_snap_packages_to_install }}"
-    classic: false
-  when:
-    - install_client_snap_packages_to_install is defined
-    - is_snap_exist.rc is defined
-    - is_snap_exist.rc == 0
+    - item.install is defined
+    - item.install | bool
   tags:
     - install_client
     - snap

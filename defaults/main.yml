@@ -43,13 +43,9 @@ install_client_config:
   gnome_gui_setup_overlay: false
   gnome_terminal_setup_overlay: false
   # APT -----------------------------------
-  apt_base: false
-  apt_auth_priv: false
   apt_ubuntu: false
-  apt_archive: false
   apt_codec: false
   apt_gnome: false
-  apt_snap: false
   apt_flatpak: false
   apt_vpn_resolvconf: false
   apt_vpn_wireguard: false
@@ -224,6 +220,7 @@ install_client_config:
   # OTHER --------------------------------
   vs_code_ext: false # NOTE: depends on clients[...].setup
   firefox_setup: false # NOTE: depends on clients[...].setup
+  inst_fonts: false # NOTE: depends on clients[...].setup
 
 # ------------------------------------------------------------------------------
 # GNOME DOCK
@@ -235,6 +232,9 @@ install_client_gdm_gui_setup:
   dependency_extensions:
     # to build packages
     - make
+    - git
+    - zip
+    - unzip
     # config extensions
     - gnome-shell-extension-prefs
     # for https://github.com/home-sweet-gnome/dash-to-panel.git
@@ -750,40 +750,9 @@ install_client_gdm_gui_setup:
 # install_client_config.apt_...
 install_client_apt:
   # --------------------------------
-  - name: curl
-    install: "{{ install_client_config.apt_base | default('no') | bool }}"
-  - name: rsync
-    install: "{{ install_client_config.apt_base | default('no') | bool }}"
-  - name: git
-    install: "{{ install_client_config.apt_base | default('no') | bool }}"
-  - name: vim
-    install: "{{ install_client_config.apt_base | default('no') | bool }}"
-  - name: nano
-    install: "{{ install_client_config.apt_base | default('no') | bool }}"
-  # --------------------------------
-  - name: dirmngr
-    install: "{{ install_client_config.apt_auth_priv | default('no') | bool }}"
-  - name: gnupg
-    install: "{{ install_client_config.apt_auth_priv | default('no') | bool }}"
-  - name: libpam-u2f
-    install: "{{ install_client_config.apt_auth_priv | default('no') | bool }}"
-  - name: libfido2-dev
-    install: "{{ install_client_config.apt_auth_priv | default('no') | bool }}"
-  # --------------------------------
   # https://wiki.ubuntuusers.de/ubuntu-restricted-extras/
   - name: ubuntu-restricted-extras
     install: "{{ install_client_config.apt_ubuntu | default('no') | bool }}"
-  # --------------------------------
-  - name: rar
-    install: "{{ install_client_config.apt_archive | default('no') | bool }}"
-  - name: unrar
-    install: "{{ install_client_config.apt_archive | default('no') | bool }}"
-  - name: zip
-    install: "{{ install_client_config.apt_archive | default('no') | bool }}"
-  - name: p7zip-full
-    install: "{{ install_client_config.apt_archive | default('no') | bool }}"
-  - name: xz-utils
-    install: "{{ install_client_config.apt_archive | default('no') | bool }}"
   # --------------------------------
   - name: ffmpeg
     install: "{{ install_client_config.apt_codec | default('no') | bool }}"
@@ -816,8 +785,6 @@ install_client_apt:
   - name: chrome-gnome-shell
     install: "{{ install_client_config.apt_gnome | default('no') | bool }}"
   # --------------------------------
-  - name: snapd
-    install: "{{ install_client_config.apt_snap | default('no') | bool }}"
   - name: flatpak
     install: "{{ install_client_config.apt_flatpak | default('no') | bool }}"
   - name: gnome-software-plugin-flatpak
@@ -830,14 +797,11 @@ install_client_apt:
     install: "{{ install_client_config.apt_vpn_resolvconf | default('no') | bool }}"
   - name: wireguard
     install: "{{ install_client_config.apt_vpn_wireguard | default('no') | bool }}"
-  - name: openvpn
-    install: "{{ install_client_config.apt_vpn_openvpn | default('no') | bool }}"
+  # openvpn/openconnect are pulled in by their NetworkManager plugins below
   - name: network-manager-openvpn
     install: "{{ install_client_config.apt_vpn_openvpn | default('no') | bool }}"
   - name: network-manager-openvpn-gnome
     install: "{{ install_client_config.apt_vpn_openvpn | default('no') | bool }}"
-  - name: openconnect
-    install: "{{ install_client_config.apt_vpn_openconnect | default('no') | bool }}"
   - name: python3-debian
     install: "{{ install_client_config.apt_vpn_openconnect | default('no') | bool }}"
   - name: python3-pyqt5 # for openconnect-sso
@@ -990,7 +954,7 @@ install_client_snap:
   - name: xournalpp
     install: "{{ install_client_config.snap_xournalpp | default('no') | bool }}"
   - name: zoom-client
-    install: "{{ install_client_config.snap_zoom_client | default('no') | bool }}"
+    install: "{{ install_client_config.snap_zoom | default('no') | bool }}"
   - name: discord
     install: "{{ install_client_config.snap_discord | default('no') | bool }}"
   - name: jdownloader2
@@ -1043,7 +1007,7 @@ install_client_snap:
     install: "{{ install_client_config.snap_code | default('no') | bool }}"
     classic: true
   - name: dbeaver-ce
-    install: "{{ install_client_config.snap_dbeaver_ce | default('no') | bool }}"
+    install: "{{ install_client_config.snap_dbeaver | default('no') | bool }}"
   - name: gnome-boxes
     install: "{{ install_client_config.snap_gnome_boxes | default('no') | bool }}"
   - name: insomnia
@@ -1242,8 +1206,6 @@ install_client_flatpak:
     install: "{{ install_client_config.flatpak_steam | default('no') | bool }}"
   - name: com.valvesoftware.Steam.CompatibilityTool.Proton-GE
     install: "{{ install_client_config.flatpak_steam | default('no') | bool }}"
-  - name: org.freedesktop.Platform.GL.default
-    install: "{{ install_client_config.flatpak_steam | default('no') | bool }}"
   - name: org.freedesktop.Platform.VulkanLayer.MangoHud
     install: "{{ install_client_config.flatpak_steam | default('no') | bool }}"
   # dev
@@ -1254,7 +1216,7 @@ install_client_flatpak:
   - name: com.visualstudio.code
     install: "{{ install_client_config.flatpak_code | default('no') | bool }}"
   - name: io.dbeaver.DBeaverCommunity
-    install: "{{ install_client_config.flatpak_dbeavercommunity | default('no') | bool }}"
+    install: "{{ install_client_config.flatpak_dbeaver | default('no') | bool }}"
   - name: org.gnome.Boxes
     install: "{{ install_client_config.flatpak_gnome_boxes | default('no') | bool }}"
   - name: rest.insomnia.Insomnia
@@ -1288,6 +1250,20 @@ install_client_flatpak:
     install: "{{ install_client_config.flatpak_zaproxy | default('no') | bool }}"
   - name: org.wireshark.Wireshark
     install: "{{ install_client_config.flatpak_wireshark | default('no') | bool }}"
+
+# FONTS ------------------------------------------------------------------------
+# install_client_config.inst_fonts
+# https://github.com/ryanoasis/nerd-fonts/releases
+install_client_fonts:
+  fonts_dst: ~/.local/share/fonts/nerd-fonts
+  fonts_src:
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/NerdFontsSymbolsOnly.tar.xz
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/FiraCode.tar.xz
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/Hack.tar.xz
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/UbuntuMono.tar.xz
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/FiraMono.tar.xz
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/RobotoMono.tar.xz
+    - https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/ProggyClean.tar.xz
 
 # VS-CODE ----------------------------------------------------------------------
 # EXTENSIONS

@@ -19,6 +19,9 @@
     dest: "/opt/{{ outer_item.name }}/{{ outer_item.name }}.AppImage"
     mode: "0755"
     checksum: "sha256:{{ outer_item.checksum }}"
+    timeout: 60
+  retries: 3
+  delay: 5
   tags:
     - install_client
     - apt
@@ -29,6 +32,10 @@
     url: "{{ outer_item.png }}"
     dest: "/opt/{{ outer_item.name }}/{{ outer_item.name }}.png"
     mode: "0644"
+    timeout: 60
+  retries: 3
+  delay:
+    5
     # checksum: sha256:...
   tags:
     - install_client

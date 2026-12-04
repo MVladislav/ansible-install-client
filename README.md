@@ -34,20 +34,20 @@ clients:
 # application download from source, which needs to be updated manually
 # also check section under "install_client_gdm_gui_setup" for manual update
 # NOTE: https://www.virtualbox.org/wiki/Linux_Downloads
-install_client_links_to_check_update_virtualbox: https://download.virtualbox.org/virtualbox/7.0.14/virtualbox-7.0_7.0.14-161095~Ubuntu~jammy_amd64.deb
+install_client_links_to_check_update_virtualbox: https://download.virtualbox.org/virtualbox/7.2.14/virtualbox-7.2_7.2.14-174565~Ubuntu~resolute_amd64.deb
 # NOTE: https://www.veracrypt.fr/en/Downloads.html
-install_client_links_to_check_update_veracrypt: https://launchpad.net/veracrypt/trunk/1.26.7/+download/veracrypt-1.26.7-Ubuntu-24.04-amd64.deb
-install_client_links_to_check_update_veracrypt_cli: https://launchpad.net/veracrypt/trunk/1.26.7/+download/veracrypt-console-1.26.7-Ubuntu-24.04-amd64.deb
+install_client_links_to_check_update_veracrypt: https://launchpad.net/veracrypt/trunk/1.26.29/+download/veracrypt-1.26.29-Ubuntu-26.04-amd64.deb
+install_client_links_to_check_update_veracrypt_cli: https://launchpad.net/veracrypt/trunk/1.26.29/+download/veracrypt-console-1.26.29-Ubuntu-26.04-amd64.deb
 # NOTE: curl -s https://api.github.com/repos/brimdata/zui/releases/latest | grep "http.*\.deb" | cut -d '"' -f 4
-install_client_links_to_check_update_brim: https://github.com/brimdata/zui/releases/download/v1.17.0/zui_1.17.0_amd64.deb
+install_client_links_to_check_update_brim: https://github.com/brimdata/zui/releases/download/v1.18.0/zui_1.18.0_amd64.deb
 # NOTE: link should be latest version
 install_client_links_to_check_update_portmaster: https://updates.safing.io/latest/linux_amd64/packages/portmaster-installer.deb
 # NOTE: curl -s https://api.github.com/repos/logseq/logseq/releases/latest | grep "http.*\.AppImage" | cut -d '"' -f 4
-install_client_links_to_check_update_logseq: https://github.com/logseq/logseq/releases/download/0.10.9/Logseq-linux-x64-0.10.9.AppImage
-install_client_links_to_check_update_logseq_checksum: 5d13ae6364652a71af2b554dbf36ae1ee2c98af79754aac860fa69a33f1f0a67
+install_client_links_to_check_update_logseq: https://github.com/logseq/logseq/releases/download/2.0.1/Logseq-linux-x86_64-2.0.1.AppImage
+install_client_links_to_check_update_logseq_checksum: 49de367078b37670febdb987e562b75dee1e1ae96c28bfb8738779c42297dd0c
 # NOTE: curl -s https://api.github.com/repos/Ultimaker/Cura/releases/latest | grep "http.*linux.*\.AppImage\"" | cut -d '"' -f 4
-install_client_links_tp_check_update_ultimaker: https://github.com/Ultimaker/Cura/releases/download/5.7.2-RC2/UltiMaker-Cura-5.7.2-linux-X64.AppImage
-install_client_links_tp_check_update_ultimaker_checksum: 5e54dc0a622a71f4e0f1fc4cd8a0e293aeaa8c82a4b567adfbde25148256a296
+install_client_links_tp_check_update_ultimaker: https://github.com/Ultimaker/Cura/releases/download/5.13.0/UltiMaker-Cura-5.13.0-linux-X64.AppImage
+install_client_links_tp_check_update_ultimaker_checksum: 100f068127b2598167f00ba4db0e0699ded45adf97bbab2d22ff171a1e1ecc40
 
 install_client_config:
   # GNOME ---------------------------------
@@ -61,13 +61,9 @@ install_client_config:
   gnome_gui_setup_overlay: false
   gnome_terminal_setup_overlay: false
   # APT -----------------------------------
-  apt_base: false
-  apt_auth_priv: false
   apt_ubuntu: false
-  apt_archive: false
   apt_codec: false
   apt_gnome: false
-  apt_snap: false
   apt_flatpak: false
   apt_vpn_resolvconf: false
   apt_vpn_wireguard: false
@@ -242,128 +238,130 @@ install_client_config:
   # OTHER --------------------------------
   vs_code_ext: false # NOTE: depends on clients[...].setup
   firefox_setup: false # NOTE: will add arkenfox user.js, check it when you not want the default from git. depends on clients[...].setup
+  inst_fonts: false # NOTE: depends on clients[...].setup
 ```
 
 ## App list for possible install
 
-| App                    | snap | flathub | dpkg | dist_key | app image | apt  | topic   |
-| :--------------------- | :--: | :-----: | :--: | :------: | :-------: | :--: | :------ |
-| base\*                 |      |         |      |          |           |  x   | system  |
-| auth_priv\*            |      |         |      |          |           |  x   | system  |
-| ubuntu                 |      |         |      |          |           |  x   | system  |
-| archive\*              |      |         |      |          |           |  x   | system  |
-| codec\*                |      |         |      |          |           |  x   | system  |
-| gnome\*                |      |         |      |          |           |  x   | system  |
-| snap                   |      |         |      |          |           |  x   | system  |
-| flatpak\*              |      |         |      |          |           |  x   | system  |
-| texmaker               |      |         |      |          |           |  x   | office  |
-| vpn_resolvconf         |      |         |      |          |           |  x   | vpn     |
-| vpn_l2tp\*             |      |         |      |          |           |  x   | vpn     |
-| vpn_openvpn\*          |      |         |      |          |           |  x   | vpn     |
-| vpn_openconnect\*      |      |         |      |          |           |  x   | vpn     |
-| vpn_wireguard          |      |         |      |          |           |  x   | vpn     |
-| veracrypt              |      |         |  x   |          |           |      | secure  |
-| veracrypt_cli          |      |         |  x   |          |           |      | secure  |
-| virtualbox             |      |         |  x   |    x     |           |      | dev     |
-| 1password_cli          |      |         |      |    x     |           |      | secure  |
-| tuxedo                 |      |         |      |    x     |           |      | sys     |
-| portmaster             |      |         |  x   |          |           |      | secure  |
-| brim                   |      |         |  x   |          |           |      | pen     |
-| brave                  |  x   |    x    |      |          |           |      | browser |
-| chromium               |  x   |    x    |      |          |           |      | browser |
-| firefox                |  x   |    x    |      |          |           |      | browser |
-| librewolf              |      |    x    |      |          |           |      | browser |
-| 1password              |  x   |    x    |      |          |           |      | secure  |
-| keepassxc              |  x   |    x    |      |          |           |      | secure  |
-| yubioath               |  x   |    x    |      |          |           |      | secure  |
-| denaro                 |  x   |    x    |      |          |           |      | office  |
-| flameshot              |      |    x    |      |          |           |      | office  |
-| foliate                |  x   |    x    |      |          |           |      | office  |
-| libreoffice            |  x   |    x    |      |          |           |      | office  |
-| newsflash              |  x   |    x    |      |          |           |      | office  |
-| okular                 |  x   |    x    |      |          |           |      | office  |
-| onlyoffice             |  x   |    x    |      |          |           |      | office  |
-| thunderbird            |  x   |    x    |      |          |           |      | office  |
-| xournalpp              |  x   |    x    |      |          |           |      | office  |
-| zoom                   |  x   |    x    |      |          |           |      | office  |
-| discord                |  x   |    x    |      |          |           |      | social  |
-| jdownloader            |  x   |    x    |      |          |           |      | social  |
-| signal                 |  x   |    x    |      |          |           |      | social  |
-| telegram               |  x   |    x    |      |          |           |      | social  |
-| blender                |  x   |    x    |      |          |           |      | design  |
-| darktable              |  x   |    x    |      |          |           |      | design  |
-| drawio                 |  x   |    x    |      |          |           |      | design  |
-| gimp                   |  x   |    x    |      |          |           |      | design  |
-| inkscape               |  x   |    x    |      |          |           |      | design  |
-| krita                  |  x   |    x    |      |          |           |      | design  |
-| loupe                  |  x   |    x    |      |          |           |  xx  | design  |
-| lunacy                 |  x   |    x    |      |          |           |      | design  |
-| upscayl                |  x   |   xx    |      |          |           |      | design  |
-| amberol                |  x   |    x    |      |          |           |      | video   |
-| haruna                 |  x   |    x    |      |          |           |      | video   |
-| obs                    |  x   |   xx    |      |          |           |      | video   |
-| parabolic              |  x   |    x    |      |          |           |      | video   |
-| video_trimmer          |  x   |    x    |      |          |           |      | video   |
-| vlc                    |  x   |    x    |      |          |           |      | video   |
-| moosync                |  x   |    x    |      |          |           |      | music   |
-| spotify                |  x   |    x    |      |          |           |      | music   |
-| android_studio         |  x   |    x    |      |          |           |      | dev     |
-| beekeeper_studio       |  x   |    x    |      |          |           |      | dev     |
-| code                   |  x   |    x    |      |          |           |      | dev     |
-| dbeaver                |  x   |    x    |      |          |           |      | dev     |
-| gnome_boxes            |  x   |    x    |      |          |           |  x   | dev     |
-| insomnia               |  x   |    x    |      |          |           |      | dev     |
-| postman                |  x   |    x    |      |          |           |      | dev     |
-| remmina                |  x   |   xx    |      |          |           |      | dev     |
-| rpi_imager             |  x   |    x    |      |          |           |      | dev     |
-| ghidra                 |  x   |   xx    |      |          |           |      | pen     |
-| zaproxy                |  x   |    x    |      |          |           |      | pen     |
-| mqtt_explorer          |  x   |         |      |          |           |      | dev     |
-| UBports                |  x   |         |      |          |           |      | dev     |
-| fbreader               |  x   |         |      |          |           |      | office  |
-| extension_manager      |      |   xx    |      |          |           |      | system  |
-| lact                   |      |    x    |      |          |           |      | system  |
-| missioncenter          |      |    x    |      |          |           |      | system  |
-| cryptomator            |      |    x    |      |          |           |      | secure  |
-| flatseal               |      |   xx    |      |          |           |      | secure  |
-| pika_backup            |      |    x    |      |          |           |      | secure  |
-| anydesk                |      |    x    |      |          |           |      | office  |
-| ausweisapp2            |      |    x    |      |          |           |      | office  |
-| easy_effects           |      |    x    |      |          |           |      | office  |
-| filezilla              |      |    x    |      |          |           |      | office  |
-| logseq                 |      |   xx    |      |          |     x     |      | office  |
-| papers                 |      |    x    |      |          |           |  xx  | office  |
-| planify                |      |    x    |      |          |           |      | office  |
-| solaar (logi)          |      |    x    |      |          |           |  x   | office  |
-| warp                   |      |    x    |      |          |           |      | office  |
-| session                |      |    x    |      |          |           |      | social  |
-| threemaqt              |      |    x    |      |          |           |      | social  |
-| conjure                |      |    x    |      |          |           |      | design  |
-| peek                   |      |    x    |      |          |           |      | design  |
-| ultimaker              |      |   xx    |      |          |     x     |      | design  |
-| constrict              |      |    x    |      |          |           |      | video   |
-| girens                 |      |    x    |      |          |           |      | video   |
-| mpv                    |      |    x    |      |          |           |  x   | video   |
-| parsec                 |      |    x    |      |          |           |      | video   |
-| showtime               |      |   xx    |      |          |           |      | video   |
-| totem                  |      |    x    |      |          |           |      | video   |
-| coppwr                 |      |    x    |      |          |           |      | music   |
-| helvum                 |      |    x    |      |          |           |      | music   |
-| jamesdsp               |      |    x    |      |          |           |      | music   |
-| heroic                 |      |    x    |      |          |           |      | game    |
-| lutris                 |      |    x    |      |          |           |      | game    |
-| proton_up              |      |    x    |      |          |           |      | game    |
-| protonplus             |      |    x    |      |          |           |      | game    |
-| steam                  |      |    x    |      |          |           |      | game    |
-| arduinoide             |      |    x    |      |          |           |      | dev     |
-| betaflightconfigurator |      |    x    |      |          |           |      | dev     |
-| fritzing               |      |    x    |      |          |           |      | dev     |
-| mongodb_compass        |      |    x    |      |          |           |      | dev     |
-| sublimetext            |      |    x    |      |          |           |      | dev     |
-| zed                    |      |    x    |      |          |           |      | dev     |
-| connections            |      |    x    |      |          |           |  x   | dev     |
-| virt_viewer            |      |    x    |      |          |           |  x   | dev     |
-| wireshark              |      |    x    |      |          |           | TODO | pen     |
+Each row is one app or a `*` group of related apps. Enable a row by setting the flag named after its method: `apt_*`, `snap_*`, `flatpak_*`, `dpkg_*`, `distribution_key_*` or `app_image_*`; per-user features use `gnome_*`, `vs_code_ext`, `firefox_setup` and `inst_fonts`. The complete flag list with defaults is in the YAML block above.
+
+`x` = supported method, `TODO` = planned, `*` = grouped flag.
+
+| App                    | snap | flathub | dpkg | dist_key | app image | apt  | Enable flag                                                       | topic   |
+| :--------------------- | :--: | :-----: | :--: | :------: | :-------: | :--: | :---------------------------------------------------------------- | :------ |
+| ubuntu                 |      |         |      |          |           |  x   | apt_ubuntu                                                        | system  |
+| codec\*                |      |         |      |          |           |  x   | apt_codec                                                         | system  |
+| gnome\*                |      |         |      |          |           |  x   | apt_gnome                                                         | system  |
+| flatpak\*              |      |         |      |          |           |  x   | apt_flatpak                                                       | system  |
+| fonts\*                |      |         |      |          |           |  x   | inst_fonts                                                        | system  |
+| texmaker               |      |         |      |          |           |  x   | apt_texmaker                                                      | office  |
+| vpn_resolvconf         |      |         |      |          |           |  x   | apt_vpn_resolvconf                                                | vpn     |
+| vpn_l2tp\*             |      |         |      |          |           |  x   | apt_vpn_l2tp                                                      | vpn     |
+| vpn_openvpn\*          |      |         |      |          |           |  x   | apt_vpn_openvpn                                                   | vpn     |
+| vpn_openconnect\*      |      |         |      |          |           |  x   | apt_vpn_openconnect                                               | vpn     |
+| vpn_wireguard          |      |         |      |          |           |  x   | apt_vpn_wireguard                                                 | vpn     |
+| veracrypt              |      |         |  x   |          |           |      | dpkg_veracrypt, dpkg_veracrypt_cli                                | secure  |
+| veracrypt_cli          |      |         |  x   |          |           |      | dpkg_veracrypt_cli                                                | secure  |
+| virtualbox             |      |         |  x   |    x     |           |      | distribution_key_virtualbox, dpkg_virtualbox                      | dev     |
+| 1password_cli          |      |         |      |    x     |           |      | distribution_key_1password_cli                                    | secure  |
+| tuxedo                 |      |         |      |    x     |           |      | distribution_key_tuxedo                                           | sys     |
+| portmaster             |      |         |  x   |          |           |      | dpkg_portmaster                                                   | secure  |
+| brim                   |      |         |  x   |          |           |      | dpkg_brim                                                         | pen     |
+| brave                  |  x   |    x    |      |          |           |      | snap_brave                                                        | browser |
+| chromium               |  x   |    x    |      |          |           |      | snap_chromium                                                     | browser |
+| firefox                |  x   |    x    |      |          |           |      | firefox_setup, flatpak_firefox, snap_firefox                      | browser |
+| librewolf              |      |    x    |      |          |           |      | flatpak_librewolf                                                 | browser |
+| 1password              |  x   |    x    |      |          |           |      | distribution_key_1password_cli, flatpak_1password, snap_1password | secure  |
+| keepassxc              |  x   |    x    |      |          |           |      | snap_keepassxc                                                    | secure  |
+| yubioath               |  x   |    x    |      |          |           |      | flatpak_yubioath, snap_yubioath                                   | secure  |
+| denaro                 |  x   |    x    |      |          |           |      | snap_denaro                                                       | office  |
+| flameshot              |      |    x    |      |          |           |      | flatpak_flameshot                                                 | office  |
+| foliate                |  x   |    x    |      |          |           |      | snap_foliate                                                      | office  |
+| libreoffice            |  x   |    x    |      |          |           |      | snap_libreoffice                                                  | office  |
+| newsflash              |  x   |    x    |      |          |           |      | snap_newsflash                                                    | office  |
+| okular                 |  x   |    x    |      |          |           |      | snap_okular                                                       | office  |
+| onlyoffice             |  x   |    x    |      |          |           |      | flatpak_onlyoffice, snap_onlyoffice                               | office  |
+| thunderbird            |  x   |    x    |      |          |           |      | snap_thunderbird                                                  | office  |
+| xournalpp              |  x   |    x    |      |          |           |      | snap_xournalpp                                                    | office  |
+| zoom                   |  x   |    x    |      |          |           |      | flatpak_zoom, snap_zoom                                           | office  |
+| discord                |  x   |    x    |      |          |           |      | snap_discord                                                      | social  |
+| jdownloader            |  x   |    x    |      |          |           |      | flatpak_jdownloader, snap_jdownloader                             | social  |
+| signal                 |  x   |    x    |      |          |           |      | flatpak_signal, snap_signal                                       | social  |
+| telegram               |  x   |    x    |      |          |           |      | flatpak_telegram, snap_telegram                                   | social  |
+| blender                |  x   |    x    |      |          |           |      | snap_blender                                                      | design  |
+| darktable              |  x   |    x    |      |          |           |      | snap_darktable                                                    | design  |
+| drawio                 |  x   |    x    |      |          |           |      | snap_drawio                                                       | design  |
+| gimp                   |  x   |    x    |      |          |           |      | snap_gimp                                                         | design  |
+| inkscape               |  x   |    x    |      |          |           |      | snap_inkscape                                                     | design  |
+| krita                  |  x   |    x    |      |          |           |      | snap_krita                                                        | design  |
+| loupe                  |  x   |    x    |      |          |           |  xx  | apt_loupe, snap_loupe                                             | design  |
+| lunacy                 |  x   |    x    |      |          |           |      | snap_lunacy                                                       | design  |
+| upscayl                |  x   |   xx    |      |          |           |      | snap_upscayl                                                      | design  |
+| amberol                |  x   |    x    |      |          |           |      | snap_amberol                                                      | video   |
+| haruna                 |  x   |    x    |      |          |           |      | snap_haruna                                                       | video   |
+| obs                    |  x   |   xx    |      |          |           |      | flatpak_obs, snap_obs                                             | video   |
+| parabolic              |  x   |    x    |      |          |           |      | flatpak_parabolic, snap_parabolic                                 | video   |
+| video_trimmer          |  x   |    x    |      |          |           |      | snap_video_trimmer                                                | video   |
+| vlc                    |  x   |    x    |      |          |           |      | snap_vlc                                                          | video   |
+| moosync                |  x   |    x    |      |          |           |      | snap_moosync                                                      | music   |
+| spotify                |  x   |    x    |      |          |           |      | snap_spotify                                                      | music   |
+| android_studio         |  x   |    x    |      |          |           |      | snap_android_studio                                               | dev     |
+| beekeeper_studio       |  x   |    x    |      |          |           |      | snap_beekeeper_studio                                             | dev     |
+| code                   |  x   |    x    |      |          |           |      | flatpak_code, snap_code                                           | dev     |
+| dbeaver                |  x   |    x    |      |          |           |      | flatpak_dbeaver, snap_dbeaver                                     | dev     |
+| gnome_boxes            |  x   |    x    |      |          |           |  x   | apt_gnome_boxes, snap_gnome_boxes                                 | dev     |
+| insomnia               |  x   |    x    |      |          |           |      | snap_insomnia                                                     | dev     |
+| postman                |  x   |    x    |      |          |           |      | snap_postman                                                      | dev     |
+| remmina                |  x   |   xx    |      |          |           |      | snap_remmina                                                      | dev     |
+| rpi_imager             |  x   |    x    |      |          |           |      | snap_rpi_imager                                                   | dev     |
+| ghidra                 |  x   |   xx    |      |          |           |      | snap_ghidra                                                       | pen     |
+| zaproxy                |  x   |    x    |      |          |           |      | snap_zaproxy                                                      | pen     |
+| mqtt_explorer          |  x   |         |      |          |           |      | snap_mqtt_explorer                                                | dev     |
+| UBports                |  x   |         |      |          |           |      | snap_UBports                                                      | dev     |
+| fbreader               |  x   |         |      |          |           |      | snap_fbreader                                                     | office  |
+| extension_manager      |      |   xx    |      |          |           |      | flatpak_extension_manager                                         | system  |
+| lact                   |      |    x    |      |          |           |      | flatpak_lact                                                      | system  |
+| missioncenter          |      |    x    |      |          |           |      | flatpak_missioncenter                                             | system  |
+| cryptomator            |      |    x    |      |          |           |      | flatpak_cryptomator                                               | secure  |
+| flatseal               |      |   xx    |      |          |           |      | flatpak_flatseal                                                  | secure  |
+| pika_backup            |      |    x    |      |          |           |      | flatpak_pika_backup                                               | secure  |
+| anydesk                |      |    x    |      |          |           |      | flatpak_anydesk                                                   | office  |
+| ausweisapp2            |      |    x    |      |          |           |      | flatpak_ausweisapp2                                               | office  |
+| easy_effects           |      |    x    |      |          |           |      | flatpak_easy_effects                                              | office  |
+| filezilla              |      |    x    |      |          |           |      | flatpak_filezilla                                                 | office  |
+| logseq                 |      |   xx    |      |          |     x     |      | app_image_logseq, flatpak_logseq                                  | office  |
+| papers                 |      |    x    |      |          |           |  xx  | apt_papers, flatpak_papers                                        | office  |
+| planify                |      |    x    |      |          |           |      | flatpak_planify                                                   | office  |
+| solaar (logi)          |      |    x    |      |          |           |  x   | apt_logitech_unifying_solaar, flatpak_solaar                      | office  |
+| warp                   |      |    x    |      |          |           |      | flatpak_warp                                                      | office  |
+| session                |      |    x    |      |          |           |      | flatpak_session                                                   | social  |
+| threemaqt              |      |    x    |      |          |           |      | flatpak_threemaqt                                                 | social  |
+| conjure                |      |    x    |      |          |           |      | flatpak_conjure                                                   | design  |
+| peek                   |      |    x    |      |          |           |      | flatpak_peek                                                      | design  |
+| ultimaker              |      |   xx    |      |          |     x     |      | app_image_ultimaker, flatpak_ultimaker                            | design  |
+| constrict              |      |    x    |      |          |           |      | flatpak_constrict                                                 | video   |
+| girens                 |      |    x    |      |          |           |      | flatpak_girens                                                    | video   |
+| mpv                    |      |    x    |      |          |           |  x   | apt_mpv, flatpak_mpv                                              | video   |
+| parsec                 |      |    x    |      |          |           |      | flatpak_parsec                                                    | video   |
+| showtime               |      |   xx    |      |          |           |      | flatpak_showtime                                                  | video   |
+| totem                  |      |    x    |      |          |           |      | flatpak_totem                                                     | video   |
+| coppwr                 |      |    x    |      |          |           |      | flatpak_coppwr                                                    | music   |
+| helvum                 |      |    x    |      |          |           |      | flatpak_helvum                                                    | music   |
+| jamesdsp               |      |    x    |      |          |           |      | flatpak_jamesdsp                                                  | music   |
+| heroic                 |      |    x    |      |          |           |      | flatpak_heroic                                                    | game    |
+| lutris                 |      |    x    |      |          |           |      | flatpak_lutris                                                    | game    |
+| proton_up              |      |    x    |      |          |           |      | flatpak_proton_up                                                 | game    |
+| protonplus             |      |    x    |      |          |           |      | flatpak_protonplus                                                | game    |
+| steam                  |      |    x    |      |          |           |      | flatpak_steam                                                     | game    |
+| arduinoide             |      |    x    |      |          |           |      | flatpak_arduinoide                                                | dev     |
+| betaflightconfigurator |      |    x    |      |          |           |      | flatpak_betaflightconfigurator                                    | dev     |
+| fritzing               |      |    x    |      |          |           |      | flatpak_fritzing                                                  | dev     |
+| mongodb_compass        |      |    x    |      |          |           |      | flatpak_mongodb_compass                                           | dev     |
+| sublimetext            |      |    x    |      |          |           |      | flatpak_sublimetext                                               | dev     |
+| zed                    |      |    x    |      |          |           |      | flatpak_zed                                                       | dev     |
+| connections            |      |    x    |      |          |           |  x   | apt_connections, flatpak_connections                              | dev     |
+| virt_viewer            |      |    x    |      |          |           |  x   | apt_virt_viewer, flatpak_virt_viewer                              | dev     |
+| wireshark              |      |    x    |      |          |           | TODO | flatpak_wireshark                                                 | pen     |
 
 ## Dependencies
 

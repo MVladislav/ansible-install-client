@@ -1,0 +1,36 @@
+---
+# tasks file for install_client
+
+# ------------------------------------------------------------------------------
+- name: "CLIENT | font | install fonts dependencies"
+  become: true
+  ansible.builtin.apt:
+    name: xz-utils
+    state: present
+  tags:
+    - install_client
+    - fonts
+
+- name: "CLIENT | font | create fonts folder"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.file:
+    path: "{{ install_client_fonts.fonts_dst }}"
+    state: directory
+    mode: "0750"
+  tags:
+    - install_client
+    - fonts
+
+- name: "CLIENT | font | install fonts"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.unarchive:
+    src: "{{ item }}"
+    dest: "{{ install_client_fonts.fonts_dst }}"
+    remote_src: true
+  loop: "{{ install_client_fonts.fonts_src | flatten(levels=1) }}"
+  tags:
+    - molecule-idempotence-notest
+    - install_client
+    - fonts

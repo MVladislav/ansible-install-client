@@ -1,0 +1,54 @@
+---
+- name: "CLIENT | gnome gui | check enabled extensions for {{ gnome_extension.name }}"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['gnome-extensions', 'list', '--enabled']
+        if install_client_gnome_session_bus.stat.exists | default(false)
+        else ['dbus-run-session', '--', 'gnome-extensions', 'list', '--enabled']
+      }}
+  environment: >-
+    {{
+      {
+        'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ install_client_gnome_uid.stdout ~ '/bus',
+        'XDG_RUNTIME_DIR': '/run/user/' ~ install_client_gnome_uid.stdout
+      }
+      if install_client_gnome_session_bus.stat.exists | default(false)
+      else {}
+    }}
+  register: gnome_enabled_extensions
+  changed_when: false
+  check_mode: false
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: "CLIENT | gnome gui | enable {{ gnome_extension.name }}"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['gnome-extensions', 'enable', gnome_extension.name]
+        if install_client_gnome_session_bus.stat.exists | default(false)
+        else ['dbus-run-session', '--', 'gnome-extensions', 'enable',
+              gnome_extension.name]
+      }}
+  environment: >-
+    {{
+      {
+        'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ install_client_gnome_uid.stdout ~ '/bus',
+        'XDG_RUNTIME_DIR': '/run/user/' ~ install_client_gnome_uid.stdout
+      }
+      if install_client_gnome_session_bus.stat.exists | default(false)
+      else {}
+    }}
+  when: gnome_extension.name not in gnome_enabled_extensions.stdout_lines
+  changed_when: true
+  tags:
+    - install_client
+    - ubuntu
+    - gnome

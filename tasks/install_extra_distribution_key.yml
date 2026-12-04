@@ -160,7 +160,6 @@
   ansible.builtin.apt:
     pkg: "{{ item }}"
     state: present
-    force_apt_get: true # apt-get instead of aptitude
     update_cache: true
   loop: "{{ outer_item.apt | flatten(levels=1) }}"
   tags:

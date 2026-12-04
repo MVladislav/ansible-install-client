@@ -1,79 +1,60 @@
 ---
-# tasks file for install_client
+# Per-user GNOME configuration. This file is included once for each client
+# with setup=true (or setup omitted).
 
-# ------------------------------------------------------------------------------
-- name: "CLIENT | gnome gui | install dependencies - gsettings"
+- name: "CLIENT | gnome | get uid for {{ outer_item.name }}"
   become: true
-  ansible.builtin.apt:
-    pkg: "{{ item }}"
-    state: present
-    force_apt_get: true # apt-get instead of aptitude
-  loop: "{{ install_client_gdm_gui_setup.dependency_overlay_terminal_style | flatten(levels=1) }}"
-  when:
-    - install_client_config is defined
-    - >
-      (
-        (install_client_config.gnome_gui_setup_keybinding is defined
-        and install_client_config.gnome_gui_setup_keybinding | bool)
-        or
-        (install_client_config.gnome_gui_setup_overlay is defined
-        and install_client_config.gnome_gui_setup_overlay | bool)
-        or
-        (install_client_config.gnome_terminal_setup_overlay is defined
-        and install_client_config.gnome_terminal_setup_overlay | bool)
-      )
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.dependency_overlay_terminal_style is defined
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.command:
+    argv:
+      - id
+      - -u
+  register: install_client_gnome_uid
+  changed_when: false
+  check_mode: false
   tags:
     - install_client
     - ubuntu
     - gnome
 
-- name: "CLIENT | gnome gui | install dependencies - extension"
+- name: "CLIENT | gnome | check session bus for {{ outer_item.name }}"
   become: true
-  ansible.builtin.apt:
-    pkg: "{{ item }}"
-    state: present
-    force_apt_get: true # apt-get instead of aptitude
-  loop: "{{ install_client_gdm_gui_setup.dependency_extensions | flatten(levels=1) }}"
-  when:
-    - install_client_config is defined
-    - install_client_config.gnome_gui_setup_extensions is defined
-    - install_client_config.gnome_gui_setup_extensions | bool
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.dependency_extensions is defined
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.stat:
+    path: "/run/user/{{ install_client_gnome_uid.stdout }}/bus"
+  register: install_client_gnome_session_bus
+  when: install_client_gnome_uid.rc == 0
   tags:
     - install_client
     - ubuntu
     - gnome
 
-# ------------------------------------------------------------------------------
-# APT extensions
-- name: CLIENT | gnome gui | install extensions by apt services
-  become: true
-  ansible.builtin.apt:
-    pkg: "{{ item.name }}"
-    state: present
-    force_apt_get: true # apt-get instead of aptitude
-  loop: "{{ install_client_gdm_gui_setup.extensions.apt | flatten(levels=1) }}"
-  loop_control:
-    label: "{{ item.name }}"
-  when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.extensions is defined
-    - install_client_gdm_gui_setup.extensions.apt is defined
-    - install_client_gdm_gui_setup.extensions.install is defined
-    - install_client_gdm_gui_setup.extensions.install | bool
-    - item.install is defined
-    - item.install | bool
+- name: "CLIENT | gnome | report session bus mode for {{ outer_item.name }}"
+  ansible.builtin.debug:
+    msg: >-
+      {% if install_client_gnome_session_bus.stat.exists | default(false) %}
+      Using {{ outer_item.name }}'s active D-Bus session; GNOME should receive
+      setting changes immediately.
+      {% else %}
+      No active D-Bus session for {{ outer_item.name }}; settings are persisted
+      for that user and take effect at next login.
+      {% endif %}
   tags:
     - install_client
     - ubuntu
     - gnome
 
-# ------------------------------------------------------------------------------
-# GIT extensions
-- name: "CLIENT | gnome gui | clone extensions by git"
+- name: "CLIENT | gnome terminal | clear profile id for this client"
+  ansible.builtin.set_fact:
+    install_client_gnome_terminal_profile_id: ""
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+# --------------------------------------------------------------------------
+# Extensions are cloned/built only when their individual install flag is true.
+- name: "CLIENT | gnome gui | clone requested extensions"
   become: true
   become_user: "{{ outer_item.name }}"
   ansible.builtin.git:
@@ -84,213 +65,173 @@
     update: false
     recursive: true
   loop: "{{ install_client_gdm_gui_setup.extensions.git | flatten(levels=1) }}"
+  loop_control:
+    label: "{{ item.name }}"
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.extensions is defined
     - install_client_gdm_gui_setup.extensions.git is defined
-    - install_client_gdm_gui_setup.extensions.install is defined
-    - install_client_gdm_gui_setup.extensions.install | bool
-    - item.install is defined
-    - item.install | bool
+    - install_client_gdm_gui_setup.extensions.install | default(false) | bool
+    - item.install | default(false) | bool
   tags:
     - install_client
     - ubuntu
     - gnome
 
-- name: "CLIENT | gnome gui | install extensions from git clones"
+- name: "CLIENT | gnome gui | build requested extensions"
   become: true
   become_user: "{{ outer_item.name }}"
   community.general.make:
     chdir: "/tmp/{{ outer_item.name }}/{{ item.name }}"
     target: "{{ item.target }}"
   loop: "{{ install_client_gdm_gui_setup.extensions.git | flatten(levels=1) }}"
+  loop_control:
+    label: "{{ item.name }}"
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.extensions is defined
     - install_client_gdm_gui_setup.extensions.git is defined
-    - install_client_gdm_gui_setup.extensions.install is defined
-    - install_client_gdm_gui_setup.extensions.install | bool
-    - item.install is defined
-    - item.install | bool
+    - install_client_gdm_gui_setup.extensions.install | default(false) | bool
+    - item.install | default(false) | bool
   tags:
     - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome
 
-- name: "CLIENT | gnome gui | restart gdm3 for gui refresh"
-  become: true
-  ansible.builtin.systemd:
-    name: gdm3
-    daemon_reload: true
-    enabled: true
-    masked: false
-    state: restarted
-  when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.extensions is defined
-    - install_client_gdm_gui_setup.extensions.command is defined
-    - install_client_gdm_gui_setup.extensions.install | bool
-  tags:
-    - molecule-idempotence-notest
-    - install_client
-    - ubuntu
-    - gnome
-
-# ------------------------------------------------------------------------------
-# ACTIVATE extensions
-- name: "CLIENT | gnome gui | activate extensions"
-  become: true
-  become_user: "{{ outer_item.name }}"
-  ansible.builtin.command: "{{ install_client_gdm_gui_setup.extensions.command }} {{ item.name }}"
+- name: "CLIENT | gnome gui | activate explicitly requested extensions"
+  ansible.builtin.include_tasks: setup_gnome_extension.yml
   loop: "{{ install_client_gdm_gui_setup.extensions.activate | flatten(levels=1) }}"
-  register: gnome_activate_extension
-  changed_when: gnome_activate_extension.rc == 0
+  loop_control:
+    loop_var: gnome_extension
+    label: "{{ gnome_extension.name }}"
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.extensions is defined
-    - install_client_gdm_gui_setup.extensions.command is defined
-    - install_client_gdm_gui_setup.extensions.install | bool
-    - item.install is defined
-    - item.install | bool
+    - install_client_gdm_gui_setup.extensions.activate is defined
+    - install_client_gdm_gui_setup.extensions.install | default(false) | bool
+    - gnome_extension.install | default(false) | bool
   tags:
     - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome
 
-# ------------------------------------------------------------------------------
-# SETUP OVERLAY
-- name: "CLIENT | gnome gui | setup overlay"
-  become: true
-  become_user: "{{ outer_item.name }}"
-  ansible.builtin.command: '{{ install_client_gdm_gui_setup.overlay.command }} {{ item.source }} {{ item.key }} "{{ item.value | string }}"'
+# --------------------------------------------------------------------------
+# Per-user GSettings are persisted without restarting GDM. An active desktop
+# may need logout/login to reload them; restarting GDM would log out every user.
+- name: "CLIENT | gnome gui | apply overlay settings"
+  ansible.builtin.include_tasks: setup_gnome_setting.yml
   loop: "{{ install_client_gdm_gui_setup.overlay.configs | flatten(levels=1) }}"
-  register: install_client_gnome_setup_overlay
-  changed_when: install_client_gnome_setup_overlay.rc == 0
-  failed_when: false
+  loop_control:
+    loop_var: gnome_setting
+    label: "{{ gnome_setting.source }} {{ gnome_setting.key }}"
+  vars:
+    gnome_setting_schema: "{{ gnome_setting.source }}"
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.overlay is defined
-    - install_client_gdm_gui_setup.overlay.command is defined
     - install_client_gdm_gui_setup.overlay.configs is defined
-    - install_client_gdm_gui_setup.overlay.setup is defined
-    - install_client_gdm_gui_setup.overlay.setup | bool
+    - install_client_gdm_gui_setup.overlay.setup | default(false) | bool
   tags:
-    - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome
 
-# SETUP TERMINAL OVERLAY
 - name: "CLIENT | gnome terminal | get default profile"
   become: true
   become_user: "{{ outer_item.name }}"
-  ansible.builtin.shell: >
-    set -o pipefail && gsettings get org.gnome.Terminal.ProfilesList default | tr -d \'
-  args:
-    executable: /bin/bash
+  ansible.builtin.command:
+    argv: >-
+      {{
+        ['gsettings', 'get', 'org.gnome.Terminal.ProfilesList', 'default']
+        if install_client_gnome_session_bus.stat.exists | default(false)
+        else ['dbus-run-session', '--', 'gsettings', 'get',
+              'org.gnome.Terminal.ProfilesList', 'default']
+      }}
+  environment: >-
+    {{
+      {
+        'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/' ~ install_client_gnome_uid.stdout ~ '/bus',
+        'XDG_RUNTIME_DIR': '/run/user/' ~ install_client_gnome_uid.stdout
+      }
+      if install_client_gnome_session_bus.stat.exists | default(false)
+      else {}
+    }}
   register: install_client_gnome_setup_terminal_overlay_profile
   changed_when: false
   failed_when: false
+  check_mode: false
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.terminal_style is defined
-    - install_client_gdm_gui_setup.terminal_style.command is defined
     - install_client_gdm_gui_setup.terminal_style.configs is defined
-    - install_client_gdm_gui_setup.terminal_style.setup is defined
-    - install_client_gdm_gui_setup.terminal_style.setup | bool
+    - install_client_gdm_gui_setup.terminal_style.setup | default(false) | bool
   tags:
-    - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome
 
-- name: "CLIENT | gnome terminal | setup overlay"
-  become: true
-  become_user: "{{ outer_item.name }}"
-  ansible.builtin.command: >
-    {{ install_client_gdm_gui_setup.terminal_style.command }}
-    {{ item.source }}{{ install_client_gnome_setup_terminal_overlay_profile.stdout }}/
-    {{ item.key }} "{{ item.value | string }}"
+- name: "CLIENT | gnome terminal | report unavailable default profile"
+  ansible.builtin.debug:
+    msg: >-
+      Skipping GNOME Terminal profile settings for {{ outer_item.name }}:
+      {{ install_client_gnome_setup_terminal_overlay_profile.stderr | default('default profile unavailable') }}
+  when:
+    - install_client_gnome_setup_terminal_overlay_profile is not skipped
+    - install_client_gnome_setup_terminal_overlay_profile.rc != 0
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: "CLIENT | gnome terminal | save default profile id"
+  ansible.builtin.set_fact:
+    install_client_gnome_terminal_profile_id: >-
+      {{ install_client_gnome_setup_terminal_overlay_profile.stdout | trim | trim("'") }}
+  when:
+    - install_client_gnome_setup_terminal_overlay_profile.rc is defined
+    - install_client_gnome_setup_terminal_overlay_profile.rc == 0
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: "CLIENT | gnome terminal | apply profile settings"
+  ansible.builtin.include_tasks: setup_gnome_setting.yml
   loop: "{{ install_client_gdm_gui_setup.terminal_style.configs | flatten(levels=1) }}"
-  register: install_client_gnome_setup_terminal_overlay
-  changed_when: install_client_gnome_setup_terminal_overlay.rc == 0
-  failed_when: false
+  loop_control:
+    loop_var: gnome_setting
+    label: "{{ gnome_setting.key }}"
+  vars:
+    gnome_setting_schema: "{{ gnome_setting.source }}{{ install_client_gnome_terminal_profile_id }}/"
   when:
-    - install_client_gnome_setup_terminal_overlay_profile is defined
-    # - install_client_gnome_setup_terminal_overlay_profile.rc == 0
-    - install_client_gnome_setup_terminal_overlay_profile.stdout is defined
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.terminal_style is defined
-    - install_client_gdm_gui_setup.terminal_style.command is defined
+    - install_client_gnome_terminal_profile_id | default('') | length > 0
     - install_client_gdm_gui_setup.terminal_style.configs is defined
-    - install_client_gdm_gui_setup.terminal_style.setup is defined
-    - install_client_gdm_gui_setup.terminal_style.setup | bool
+    - install_client_gdm_gui_setup.terminal_style.setup | default(false) | bool
   tags:
-    - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome
 
-- name: "CLIENT | ptyxis terminal | setup overlay"
-  become: true
-  become_user: "{{ outer_item.name }}"
-  ansible.builtin.command: '{{ install_client_gdm_gui_setup.terminal_style_ptyxis.command }} {{ item.source }} {{ item.key }} "{{ item.value | string }}"'
+- name: "CLIENT | ptyxis terminal | apply settings"
+  ansible.builtin.include_tasks: setup_gnome_setting.yml
   loop: "{{ install_client_gdm_gui_setup.terminal_style_ptyxis.configs | flatten(levels=1) }}"
-  register: install_client_ptyxis_setup_terminal_overlay
-  changed_when: install_client_ptyxis_setup_terminal_overlay.rc == 0
-  failed_when: false
+  loop_control:
+    loop_var: gnome_setting
+    label: "{{ gnome_setting.source }} {{ gnome_setting.key }}"
+  vars:
+    gnome_setting_schema: "{{ gnome_setting.source }}"
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.terminal_style_ptyxis is defined
-    - install_client_gdm_gui_setup.terminal_style_ptyxis.command is defined
     - install_client_gdm_gui_setup.terminal_style_ptyxis.configs is defined
-    - install_client_gdm_gui_setup.terminal_style_ptyxis.setup is defined
-    - install_client_gdm_gui_setup.terminal_style_ptyxis.setup | bool
+    - install_client_gdm_gui_setup.terminal_style_ptyxis.setup | default(false) | bool
   tags:
-    - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome
 
-# ------------------------------------------------------------------------------
-# SETUP KEYBINDS
-- name: "CLIENT | gnome gui | setup keybinding"
-  become: true
-  become_user: "{{ outer_item.name }}"
-  ansible.builtin.command: '{{ install_client_gdm_gui_setup.keybindings.command }} {{ item.source }} {{ item.key }} "{{ item.value | string }}"'
+- name: "CLIENT | gnome gui | configure requested keybindings"
+  ansible.builtin.include_tasks: setup_gnome_setting.yml
   loop: "{{ install_client_gdm_gui_setup.keybindings.configs | flatten(levels=1) }}"
-  register: gnome_setup_keybinding
-  changed_when: gnome_setup_keybinding.rc == 0
-  failed_when: false
+  loop_control:
+    loop_var: gnome_setting
+    label: "{{ gnome_setting.source }} {{ gnome_setting.key }}"
+  vars:
+    gnome_setting_schema: "{{ gnome_setting.source }}"
   when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.keybindings is defined
-    - install_client_gdm_gui_setup.keybindings.command is defined
     - install_client_gdm_gui_setup.keybindings.configs is defined
-    - install_client_gdm_gui_setup.keybindings.install is defined
-    - install_client_gdm_gui_setup.keybindings.install | bool
+    - install_client_gdm_gui_setup.keybindings.install | default(false) | bool
   tags:
-    - install_client
-    - ubuntu
-    - gnomeW
-
-- name: "CLIENT | gnome gui | restart gdm3 for gui refresh"
-  become: true
-  ansible.builtin.systemd:
-    name: gdm3
-    daemon_reload: true
-    enabled: true
-    masked: false
-    state: restarted
-  when:
-    - install_client_gdm_gui_setup is defined
-    - install_client_gdm_gui_setup.overlay is defined
-    - install_client_gdm_gui_setup.overlay.configs is defined
-    - install_client_gdm_gui_setup.overlay.setup | bool
-  tags:
-    - molecule-idempotence-notest
     - install_client
     - ubuntu
     - gnome

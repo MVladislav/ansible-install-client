@@ -14,89 +14,97 @@
     - install_client
     - firefox
 
-# --------------------------------------------------------------------------
-- name: "CLIENT | firefox setup | check if default Firefox profile exists"
+- name: "CLIENT | firefox setup | check if Firefox profile directory exists"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.stat:
+    path: "~/{{ install_client_firefox_path }}"
+  register: install_client_firefox_profile_dir
+  when:
+    - is_firefox_installed.rc is defined
+    - is_firefox_installed.rc == 0
+  tags:
+    - install_client
+    - firefox
+
+- name: "CLIENT | firefox setup | find existing Firefox profiles"
   become: true
   become_user: "{{ outer_item.name }}"
   ansible.builtin.find:
     paths: "~/{{ install_client_firefox_path }}"
     recurse: false
-    patterns: "*.default"
+    patterns: "*.default*"
     file_type: directory
   register: install_client_firefox_default_profile_name_tmp
+  when:
+    - install_client_firefox_profile_dir.stat is defined
+    - install_client_firefox_profile_dir.stat.exists
+    - install_client_firefox_profile_dir.stat.isdir
   tags:
     - install_client
     - firefox
 
-- name: "CLIENT | firefox setup | save default profile name"
+# Set this on every loop iteration so the variable is never undefined and a
+# previous client's value cannot leak into this one.
+- name: "CLIENT | firefox setup | select profile folder"
   become: true
   become_user: "{{ outer_item.name }}"
   ansible.builtin.set_fact:
-    install_client_firefox_profile_name: "{{ install_client_firefox_default_profile_name_tmp.files[0].path | basename }}"
-  when: install_client_firefox_default_profile_name_tmp.matched > 0
+    install_client_firefox_profile_folder: >-
+      {{ install_client_firefox_default_profile_name_tmp.files[0].path | basename
+         if (install_client_firefox_default_profile_name_tmp.matched | default(0)) > 0
+         else install_client_firefox_profile_name }}
+    install_client_firefox_profile_exists: >-
+      {{ (install_client_firefox_default_profile_name_tmp.matched | default(0)) > 0 }}
+  when:
+    - is_firefox_installed.rc is defined
+    - is_firefox_installed.rc == 0
   tags:
     - install_client
     - firefox
 
 # --------------------------------------------------------------------------
-- name: "CLIENT | firefox setup | create new Firefox profile"
-  when: not install_client_firefox_default_profile_name_tmp.matched > 0
-  tags:
-    - install_client
-    - firefox
-  block:
-    - name: "CLIENT | firefox setup | create new Firefox profile | loginctl enable-linger"
-      become: true
-      ansible.builtin.shell: >
-        set -o pipefail &&
-        loginctl enable-linger {{ outer_item.name }}
-      args:
-        executable: /bin/bash
-      changed_when: false
-      check_mode: false
-    - name: "CLIENT | firefox setup | create new Firefox profile | new profile"
-      become: true
-      become_user: "{{ outer_item.name }}"
-      ansible.builtin.shell: >
-        set -o pipefail &&
-        dbus-run-session -- firefox --headless --createprofile {{ install_client_firefox_profile_name }}
-      args:
-        executable: /bin/bash
-      register: create_new_profile
-      changed_when: create_new_profile.rc == 0
-      ignore_errors: true
-    - name: "CLIENT | firefox setup | create new Firefox profile | loginctl disable-linger"
-      become: true
-      ansible.builtin.shell: >
-        set -o pipefail &&
-        loginctl disable-linger {{ outer_item.name }}
-      args:
-        executable: /bin/bash
-      changed_when: false
-      check_mode: false
-
-# --------------------------------------------------------------------------
-- name: "CLIENT | firefox setup | save new created profile name"
+# Create the profile directly instead of calling `firefox --headless
+# --createprofile`, which fails for snap Firefox over SSH/dbus.
+- name: "CLIENT | firefox setup | create profile directory"
   become: true
   become_user: "{{ outer_item.name }}"
-  when: not install_client_firefox_default_profile_name_tmp.matched > 0
+  ansible.builtin.file:
+    path: "~/{{ install_client_firefox_path }}/{{ install_client_firefox_profile_folder }}"
+    state: directory
+    mode: "0700"
+  when:
+    - is_firefox_installed.rc is defined
+    - is_firefox_installed.rc == 0
+    - not (install_client_firefox_profile_exists | bool)
   tags:
     - install_client
     - firefox
-  block:
-    - name: "CLIENT | firefox setup | save new created profile name | search folder"
-      ansible.builtin.find:
-        paths: "~/{{ install_client_firefox_path }}"
-        recurse: false
-        patterns: "*.{{ install_client_firefox_profile_name }}"
-        file_type: directory
-      register: install_client_firefox_profile_name_tmp
-    - name: "CLIENT | firefox setup | save new created profile name | save folder"
-      ansible.builtin.set_fact:
-        install_client_firefox_profile_folder: "{{ install_client_firefox_profile_name_tmp.files[0].path | basename }}"
-      when: install_client_firefox_profile_name_tmp.matched > 0
 
-- name: "CLIENT | firefox setup | ensure directory exists for profile {{ install_client_firefox_profile_folder }}"
+- name: "CLIENT | firefox setup | register profile in profiles.ini"
+  become: true
+  become_user: "{{ outer_item.name }}"
+  ansible.builtin.blockinfile:
+    path: "~/{{ install_client_firefox_path }}/profiles.ini"
+    create: true
+    mode: "0600"
+    marker: "# {mark} ansible-install-client firefox profile"
+    block: |
+      [Profile0]
+      Name={{ install_client_firefox_profile_name }}
+      IsRelative=1
+      Path={{ install_client_firefox_profile_folder }}
+      Default=1
+  when:
+    - is_firefox_installed.rc is defined
+    - is_firefox_installed.rc == 0
+    - not (install_client_firefox_profile_exists | bool)
+  tags:
+    - install_client
+    - firefox
+
+# --------------------------------------------------------------------------
+- name: "CLIENT | firefox setup | ensure extensions directory exists"
   become: true
   become_user: "{{ outer_item.name }}"
   ansible.builtin.file:
@@ -105,38 +113,13 @@
     mode: "0750"
   when:
     - install_client_firefox_profile_folder is defined
-    - not install_client_firefox_default_profile_name_tmp.matched > 0
     - is_firefox_installed.rc is defined
     - is_firefox_installed.rc == 0
   tags:
     - install_client
     - firefox
 
-# # --------------------------------------------------------------------------
-# - name: "CLIENT | firefox setup | download and install extensions for profile {{ install_client_firefox_profile_folder }}"
-#   become: true
-#   become_user: "{{ outer_item.name }}"
-#   when:
-#     - is_firefox_installed.rc is defined
-#     - is_firefox_installed.rc == 0
-#   tags:
-#     - install_client
-#     - firefox
-#   block:
-#     - name: "CLIENT | firefox setup | download and install extensions | download"
-#       ansible.builtin.get_url:
-#         url: "{{ item.url }}"
-#         dest: "~/{{ install_client_firefox_path }}/{{ install_client_firefox_profile_folder }}/extensions/{{ item.id }}.xpi"
-#         mode: "0640"
-#       loop: "{{ install_client_firefox_ext | flatten(levels=1) }}"
-#     - name: "CLIENT | firefox setup | download and install extensions | install"
-#       ansible.builtin.command: "firefox --headless ~/{{ install_client_firefox_path }}/{{ install_client_firefox_profile_folder }}/extensions/{{ item.id }}.xpi"
-#       register: install_firefox_ext
-#       changed_when: install_firefox_ext.rc == 0
-#       loop: "{{ install_client_firefox_ext | flatten(levels=1) }}"
-
-# ------------------------------------------------------------------------------
-- name: "CLIENT | firefox setup | copy user.js for profile {{ install_client_firefox_profile_folder }}"
+- name: "CLIENT | firefox setup | copy user.js"
   become: true
   become_user: "{{ outer_item.name }}"
   ansible.builtin.template:
@@ -151,7 +134,7 @@
     - install_client
     - firefox
 
-- name: "CLIENT | firefox setup | copy containers.json for profile {{ install_client_firefox_profile_folder }}"
+- name: "CLIENT | firefox setup | copy containers.json"
   become: true
   become_user: "{{ outer_item.name }}"
   ansible.builtin.template:

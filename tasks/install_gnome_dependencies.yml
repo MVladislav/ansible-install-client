@@ -1,0 +1,59 @@
+---
+# System-wide dependencies for per-user GNOME setup. This file is included
+# once before iterating clients, so apt work is not repeated per user.
+
+- name: "CLIENT | gnome gui | install dependencies - gsettings"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ install_client_gdm_gui_setup.dependency_overlay_terminal_style | flatten(levels=1) }}"
+  when:
+    - install_client_config is defined
+    - >-
+      (install_client_config.gnome_gui_setup_keybinding | default(false) | bool)
+      or (install_client_config.gnome_gui_setup_overlay | default(false) | bool)
+      or (install_client_config.gnome_terminal_setup_overlay | default(false) | bool)
+    - install_client_gdm_gui_setup.dependency_overlay_terminal_style is defined
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: "CLIENT | gnome gui | install dependencies - extension"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ install_client_gdm_gui_setup.dependency_extensions | flatten(levels=1) }}"
+  when:
+    - install_client_gdm_gui_setup.extensions.install | default(false) | bool
+    - >-
+      (
+        install_client_gdm_gui_setup.extensions.git | default([])
+        | selectattr('install', 'defined')
+        | selectattr('install', 'eq', true)
+        | list | length
+      ) > 0
+    - install_client_gdm_gui_setup.dependency_extensions is defined
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
+
+- name: "CLIENT | gnome gui | install extensions by apt"
+  become: true
+  ansible.builtin.apt:
+    name: "{{ item.name }}"
+    state: present
+  loop: "{{ install_client_gdm_gui_setup.extensions.apt | flatten(levels=1) }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when:
+    - install_client_gdm_gui_setup.extensions.apt is defined
+    - install_client_gdm_gui_setup.extensions.install | default(false) | bool
+    - item.install | default(false) | bool
+  tags:
+    - install_client
+    - ubuntu
+    - gnome
